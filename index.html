@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Franse woordjes oefenen</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#172033;background:#f3f5fb}
+*{box-sizing:border-box}body{margin:0;padding:24px;display:grid;place-items:center;min-height:100vh}
+main{width:min(720px,100%);background:white;border-radius:22px;padding:26px;box-shadow:0 12px 35px #17203318}
+h1{margin:0 0 8px;text-align:center}p.sub{text-align:center;color:#667085;margin:0 0 22px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#667085;font-size:14px}
+.card{margin:22px 0;padding:42px 18px;min-height:210px;border:2px solid #e5e9f2;border-radius:18px;display:grid;place-items:center;text-align:center;cursor:pointer;background:#fbfcff}
+.small{color:#667085;font-size:14px}.word{font-size:clamp(28px,6vw,42px);font-weight:700;overflow-wrap:anywhere}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer;background:#e8ecf7;color:#172033}
+button.primary{background:#315de8;color:white}button.good{background:#dff5e7;color:#176536}button.again{background:#fff0d9;color:#875000}
+input{width:100%;padding:14px;border:1px solid #ccd3e0;border-radius:10px;font-size:17px;margin:12px 0}
+#feedback{text-align:center;min-height:24px;margin:12px 0;color:#667085}
+.progress{height:8px;background:#e8ecf7;border-radius:99px;overflow:hidden;margin-top:18px}.bar{height:100%;width:0;background:#315de8}
+@media(max-width:480px){body{padding:12px}main{padding:18px}.card{min-height:180px}}
+</style>
+</head>
+<body>
+<main>
+<h1>🇫🇷 Franse woordjes</h1>
+<p class="sub">Oefen Nederlands → Frans</p>
+<div class="top"><span id="counter">Kaart 1</span><span id="known">0 gekend</span></div>
+<div class="card" id="card" role="button" tabindex="0" aria-label="Toon vertaling">
+<div><div class="small" id="hint">Vertaal naar het Frans</div><div class="word" id="word">Klik op start</div></div>
+</div>
+<div class="controls">
+<button class="primary" id="flip">Toon vertaling</button>
+<button id="next">Volgende</button>
+<button id="shuffle">Schudden</button>
+</div>
+<div style="margin-top:24px">
+<label for="answer"><b>Typ het Franse antwoord:</b></label>
+<input id="answer" autocomplete="off" placeholder="Typ hier je antwoord en druk op Enter">
+<div class="controls">
+<button class="good" id="check">Controleer</button>
+<button class="again" id="repeat">Nog oefenen</button>
+<button class="good" id="mark">Ik ken dit</button>
+</div>
+<div id="feedback" aria-live="polite"></div>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+</main>
+<script>
+const cards = [
+["de herfst","l’automne"],["de winter","l’hiver"],["de lente","le printemps"],["de zomer","l’été"],
+["de regen","la pluie"],["de sneeuw","la neige"],["de wind","le vent"],["de zon","le soleil"],
+["de wolk","le nuage"],["de mist","le brouillard"],["de storm","l’orage"],["de kust","la côte"],
+["het noorden","le nord"],["het zuiden","le sud"],["het oosten","l’est"],["het westen","l’ouest"],
+["de weersvoorspelling","la météo"],["de temperatuur","la température"],["de paraplu","le parapluie"],
+["de zonnebril","les lunettes de soleil"],["de sjaal","l’écharpe"],["de muts","le bonnet"],
+["de handschoen","le gant"],["de korte broek","le short"],["de broek","le pantalon"],
+["het T-shirt","le tee-shirt"],["de natuur","la nature"],["het milieu","l’environnement"],
+["de planeet","la planète"],["de vuilnisbak","la poubelle"],["de kraan","le robinet"],
+["het afval","les déchets"],["de energie","l’énergie"],["de verwarming","le chauffage"],
+["de verpakking","l’emballage"],["het apparaat","l’appareil"],["de actie","l’action"],
+["aanzetten","allumer"],["uitzetten","éteindre"],["besparen","économiser"],["verminderen","diminuer"],
+["verhogen","augmenter"],["opladen/aansluiten","brancher"],["loskoppelen","débrancher"],
+["verwarmen","chauffer"],["verzamelen","collecter"],["verbruiken","consommer"],
+["vermijden","éviter"],["sluiten","fermer"],["gooien","jeter"],["beschermen","protéger"],
+["oprapen","ramasser"],["recycleren","recycler"],["respecteren","respecter"],["redden","sauver"],
+["zich verplaatsen","se déplacer"],["sorteren","trier"],["biologisch eten","manger bio"],
+["vegetariër zijn","être végétarien(ne)"],["de seizoensvruchten","les fruits de saison"],
+["het ongeluk","l’accident"],["de blaar","l’ampoule"],["de keelontsteking","l’angine"],
+["de pijnstiller","l’antidouleur"],["het verband","le bandage"],["de blauwe plek","le bleu"],
+["de buil","la bosse"],["de brandwonde","la brûlure"],["de tablet","le comprimé"],
+["de snijwonde","la coupure"],["de verstuiking","l’entorse"],["het algemeen onderzoek","l’examen général"],
+["de breuk","la fracture"],["het ziekenhuis","l’hôpital"],["het gips","le plâtre"],
+["de pil","la pilule"],["de zalf","la pommade"],["de bloedneus","le saignement de nez"],
+["de pleister","le sparadrap"],["het virus","le virus"],["het hoofd","la tête"],
+["de tand","la dent"],["de mond","la bouche"],["de keel","la gorge"],["het oor","l’oreille"],
+["de schouder","l’épaule"],["de arm","le bras"],["de knie","le genou"],["de enkel","la cheville"],
+["het been","la jambe"],["de voet","le pied"],["verkouden worden","attraper un rhume"],
+["koorts hebben","avoir de la fièvre"],["de bloeddruk nemen","prendre la tension"],
+["voorschrijven","prescrire"],["flauwvallen","s’évanouir"],["iets breken","se casser quelque chose"],
+["zich pijn doen","se faire mal"],["de enkel verstuiken","se fouler la cheville"],
+["flauwvallen","tomber dans les pommes"],["overgeven","vomir"]
+];
+let order=cards.map((_,i)=>i), pos=0, flipped=false, known=new Set();
+const $=id=>document.getElementById(id);
+function render(){const [nl,fr]=cards[order[pos]]; $("word").textContent=flipped?fr:nl;$("hint").textContent=flipped?"Frans":"Vertaal naar het Frans";$("counter").textContent=`Kaart ${pos+1} van ${order.length}`;$("known").textContent=`${known.size} gekend`;$("bar").style.width=`${known.size/order.length*100}%`;$("answer").value="";$("feedback").textContent="";$("flip").textContent=flipped?"Toon Nederlands":"Toon vertaling";}
+function flip(){flipped=!flipped;render()}
+function next(){pos=(pos+1)%order.length;flipped=false;render()}
+function normalize(s){return s.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'")}
+$("flip").onclick=flip;$("card").onclick=flip;$("card").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+$("next").onclick=next;$("mark").onclick=()=>{known.add(order[pos]);next()};
+$("repeat").onclick=()=>{$("feedback").textContent="Deze kaart blijft in je oefenronde staan.";next()};
+$("check").onclick=()=>{const expected=cards[order[pos]][1];if(normalize($("answer").value)===normalize(expected)){$("feedback").textContent="Juist! Goed gedaan.";known.add(order[pos]);$("known").textContent=`${known.size} gekend`;$("bar").style.width=`${known.size/order.length*100}%`}else{$("feedback").textContent="Nog niet juist. Het antwoord is: "+expected}};
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")$("check").click()});
+$("shuffle").onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}pos=0;flipped=false;render()};
+render();
+</script>
+</body>
+</html>
